@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package helloworld.v1;
+
+option go_package = "github.com/Lieltavorxyz/grpc-mesh-app/proto";
+
+service Greeter {
+  rpc SayHello(HelloRequest) returns (HelloReply);
+}
+
+message HelloRequest {
+  string name = 1;
+}
+
+message HelloReply {
+  string message = 1;
+  // Name of the server pod that answered, so clients can see how calls are spread.
+  string pod = 2;
+}
