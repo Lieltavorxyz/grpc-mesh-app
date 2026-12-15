@@ -41,6 +41,23 @@ func TestSayHelloReturnsGreetingAndPodName(t *testing.T) {
 	}
 }
 
+// The mesh sends configuration for 0.0.0.0:<port>. gRPC rejects it if the server
+// reports the IPv6 form, [::]:<port>, and the server never becomes ready.
+func TestListenReportsIPv4Address(t *testing.T) {
+	lis, err := listen(":0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer lis.Close()
+	host, _, err := net.SplitHostPort(lis.Addr().String())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if host != "0.0.0.0" {
+		t.Errorf("listening on %q, want 0.0.0.0", host)
+	}
+}
+
 func TestHealthFollowsServingMode(t *testing.T) {
 	h := health.NewServer()
 	report := reportServingMode(h)

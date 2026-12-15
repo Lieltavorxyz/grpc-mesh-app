@@ -99,8 +99,14 @@ func main() {
 	healthSrv.Stop()
 }
 
+// listen uses IPv4 only. Google's mesh sends configuration for 0.0.0.0:<port>, and
+// gRPC accepts it only if the server reports that same address.
+func listen(addr string) (net.Listener, error) {
+	return net.Listen("tcp4", addr)
+}
+
 func serve(s grpcServer, addr string) {
-	lis, err := net.Listen("tcp", addr)
+	lis, err := listen(addr)
 	if err != nil {
 		log.Fatalf("listen on %s: %v", addr, err)
 	}
